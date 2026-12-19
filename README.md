@@ -28,41 +28,103 @@ Tip: geef in Raycast de capture-commando's een sneltoets (bijv. `Ctrl+Shift+4` /
 
 ## Installatie
 
-### Vereisten
+Je hebt in beide gevallen Raycast 2.x nodig. De companion-app moet op het platform zelf gebouwd worden: een Mac-build kan niet op Windows gemaakt worden en andersom.
 
-- Raycast 2.x (macOS of Windows)
-- Node.js 22.22.2+
-- ffmpeg voor GIF's (beide) en voor schermopname op Windows
-  - Windows: `winget install Gyan.FFmpeg`
-  - macOS: `brew install ffmpeg`
-- Voor het bouwen van de companion-app: Rust (`rustup`) en op Windows de Visual Studio C++ Build Tools, op macOS Xcode Command Line Tools
+### Windows
 
-### Extensie
+**1. Benodigdheden** (PowerShell):
 
 ```powershell
-cd extension
-npm install
-npm run dev
+winget install Git.Git OpenJS.NodeJS.LTS Gyan.FFmpeg Rustlang.Rustup
+winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 ```
 
-`npm run dev` laadt de extensie in Raycast (onder *Development*). Na het stoppen blijft de extensie beschikbaar.
+Open daarna een nieuw PowerShell-venster, zodat `git`, `node` en `cargo` gevonden worden.
 
-### Companion-app
+**2. Repo ophalen:**
+
+```powershell
+git clone https://github.com/wbjari/ShotKit.git
+cd ShotKit
+```
+
+**3. Companion-app bouwen en installeren:**
 
 ```powershell
 cd companion
 npm install
 npm run build
+Start-Process ".\src-tauri\target\release\bundle\nsis\Shotkit Companion_0.1.0_x64-setup.exe"
 ```
 
-- **Windows:** de installer staat daarna in `companion/src-tauri/target/release/bundle/nsis/`. Hij installeert in `C:\Program Files\Shotkit Companion\` (vraagt om beheerdersrechten), waar de extensie hem automatisch vindt. Niet in `%LOCALAPPDATA%`: Raycast voor Windows is een packaged app en ziet mappen die andere apps daar aanmaken niet betrouwbaar.
-- **macOS:** sleep `Shotkit Companion.app` uit `companion/src-tauri/target/release/bundle/macos/` naar `/Applications`.
+De installer vraagt om beheerdersrechten en installeert in `C:\Program Files\Shotkit Companion\`, waar de extensie hem automatisch vindt. Niet in `%LOCALAPPDATA%`: Raycast voor Windows is een packaged app en ziet mappen die andere apps daar aanmaken niet betrouwbaar. Om dezelfde reden zoekt de extensie ffmpeg zelf op in de winget-pakketmap.
 
-Staat de app ergens anders, vul dan in de extensie-voorkeuren **Companion App** in.
+**4. Raycast-extensie installeren:**
 
-### Rechten op macOS
+```powershell
+cd ..\extension
+npm install
+npm run dev
+```
 
-Geef Raycast toegang tot **Schermopname** (Systeeminstellingen → Privacy en beveiliging → Schermopname), anders bevatten screenshots alleen je bureaublad.
+`npm run dev` laadt de extensie in Raycast. Stop het daarna met `Ctrl+C`; de extensie blijft in Raycast staan.
+
+**5. Sneltoetsen:** wijs in Raycast sneltoetsen toe aan de capture-commando's, bijvoorbeeld `Ctrl+Shift+4` voor Capture Area.
+
+### macOS
+
+> De macOS-paden zijn geschreven maar nog niet op een Mac getest.
+
+**1. Benodigdheden** (Terminal):
+
+```bash
+xcode-select --install
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"   # alleen als Homebrew er nog niet is
+brew install node ffmpeg
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Open daarna een nieuw Terminal-venster, zodat `cargo` gevonden wordt.
+
+**2. Repo ophalen:**
+
+```bash
+git clone https://github.com/wbjari/ShotKit.git
+cd ShotKit
+```
+
+**3. Companion-app bouwen en installeren:**
+
+```bash
+cd companion
+npm install
+npm run build
+cp -R "src-tauri/target/release/bundle/macos/Shotkit Companion.app" /Applications/
+xattr -dr com.apple.quarantine "/Applications/Shotkit Companion.app"
+```
+
+De app is niet ondertekend; de `xattr`-regel voorkomt dat Gatekeeper hem blokkeert.
+
+**4. Raycast-extensie installeren:**
+
+```bash
+cd ../extension
+npm install
+npm run dev
+```
+
+Stop `npm run dev` daarna met `Ctrl+C`; de extensie blijft in Raycast staan.
+
+**5. Rechten en sneltoetsen:**
+
+- Geef Raycast toegang tot **Schermopname** (Systeeminstellingen → Privacy en beveiliging → Schermopname) en herstart Raycast. Zonder die toegang bevatten screenshots alleen je bureaublad.
+- Wijs in Raycast sneltoetsen toe aan de capture-commando's, bijvoorbeeld `⌘⇧4` voor Capture Area. Gebruikt macOS of CleanShot X die toetsen al, zet ze daar eerst uit (macOS: Systeeminstellingen → Toetsenbord → Sneltoetsen → Schermafbeeldingen).
+
+### Na de installatie
+
+- Screenshots en opnames komen standaard in `~/Pictures/Shotkit` (Windows: `C:\Users\<naam>\Pictures\Shotkit`). Wijzig dit met de voorkeur **Save Directory**.
+- Staat de companion-app ergens anders, vul dan in de extensie-voorkeuren **Companion App** in.
+- Bijwerken: `git pull`, daarna stap 3 en 4 opnieuw.
 
 ## Annotatie-editor
 
