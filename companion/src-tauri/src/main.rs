@@ -197,7 +197,6 @@ fn main() {
         (Some(mode), Some(path)) => Some((mode.clone(), path.clone())),
         _ => None,
     };
-    eprintln!("shotkit-companion: start pid={} args={:?}", std::process::id(), &args[1..]);
 
     tauri::Builder::default()
         .manage(Files::default())
@@ -216,12 +215,9 @@ fn main() {
             match &launch {
                 Some((mode, path)) => {
                     let files = app.state::<Files>();
-                    match open_window(&handle, &files, mode, path) {
-                        Ok(()) => eprintln!("shotkit-companion: opened {mode} window"),
-                        Err(e) => {
-                            eprintln!("shotkit-companion: failed to open {mode} window: {e}");
-                            std::process::exit(1);
-                        }
+                    if let Err(e) = open_window(&handle, &files, mode, path) {
+                        eprintln!("shotkit-companion: failed to open {mode} window: {e}");
+                        std::process::exit(1);
                     }
                 }
                 None => {
@@ -234,11 +230,6 @@ fn main() {
                 }
             }
             Ok(())
-        })
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::Destroyed = event {
-                eprintln!("shotkit-companion: window {} closed", window.label());
-            }
         })
         .run(tauri::generate_context!())
         .expect("error while running Shotkit Companion");

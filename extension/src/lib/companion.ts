@@ -3,7 +3,6 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { isMac, isWindows } from "./exec";
-import { log, LOG_FILE } from "./log";
 import { prefs } from "./prefs";
 
 export type CompanionMode = "annotate" | "preview" | "pin";
@@ -34,10 +33,7 @@ function candidates(): string[] {
 }
 
 export function companionPath(): string | undefined {
-  const list = candidates();
-  const found = list.find((p) => fs.existsSync(p));
-  log("companion: lookup", { found: found ?? null, checked: list, LOCALAPPDATA: process.env.LOCALAPPDATA ?? null });
-  return found;
+  return candidates().find((p) => fs.existsSync(p));
 }
 
 export function hasCompanion() {
@@ -50,17 +46,9 @@ export function openInCompanion(mode: CompanionMode, file: string) {
   if (!app) {
     throw new Error("Shotkit Companion not found. Install it or set its path in the extension preferences.");
   }
-  log("companion: launching", { app, mode, file, fileExists: fs.existsSync(file) });
-  const out = fs.openSync(LOG_FILE, "a");
-  const started = Date.now();
   const child = app.endsWith(".app")
-    ? spawn("/usr/bin/open", ["-n", "-a", app, "--args", mode, file], { detached: true, stdio: ["ignore", out, out] })
-    : spawn(app, [mode, file], { detached: true, stdio: ["ignore", out, out], windowsHide: false });
-  child.on("error", (error) => log("companion: spawn error", String(error)));
-  child.on("exit", (code, signal) =>
-    log("companion: exited", { pid: child.pid, code, signal, ms: Date.now() - started }),
-  );
-  log("companion: spawned pid", child.pid);
-  fs.closeSync(out);
+    ? spawn("/usr/bin/open", ["-n", "-a", app, "--args", mode, file], { detached: true, stdio: "ignore" })
+    : spawn(app, [mode, file], { detached: true, stdio: "ignore", windowsHide: false });
+  child.on("error", () => undefined);
   child.unref();
 }

@@ -7,7 +7,6 @@ import { copyCapture } from "./clipboard";
 import { CompanionMode, hasCompanion, openInCompanion } from "./companion";
 import { errorMessage, isWindows, sleep } from "./exec";
 import { recognizeText } from "./ocr";
-import { log } from "./log";
 import { intPref, prefs } from "./prefs";
 import { activeRecording, RecordingFormat, startRecording, stopRecording } from "./recording";
 import { lastCapture, newCapturePath } from "./storage";
@@ -24,7 +23,6 @@ async function guarded(label: string, fn: () => Promise<void>) {
   try {
     await fn();
   } catch (error) {
-    log(`error: ${label}`, String(error instanceof Error ? error.stack : error));
     await showHUD(`❌ ${label}: ${errorMessage(error)}`);
   }
 }
@@ -37,23 +35,16 @@ export function runCapture(mode: CaptureMode) {
 
     const copyOnly = p.afterCapture === "copy";
     const out = newCapturePath("Screenshot", ".png", copyOnly);
-    const t0 = Date.now();
-    log(`capture ${mode}: start`, { out, afterCapture: p.afterCapture ?? null, showPreview: p.showPreview ?? null });
-    const ok = await captureScreenshot(mode, out);
-    log(`capture ${mode}: ${ok ? "done" : "cancelled"}`, { ms: Date.now() - t0 });
-    if (!ok) {
+    if (!(await captureScreenshot(mode, out))) {
       await showHUD("Capture cancelled");
       return;
     }
 
     if (p.afterCapture !== "save") await copyCapture(out);
-    log("capture: copied to clipboard", { ms: Date.now() - t0 });
     let note = "";
     if (p.showPreview ?? true) {
       if (hasCompanion()) openInCompanion("preview", out);
       else note = " (preview: Shotkit Companion not found)";
-    } else {
-      log("capture: preview disabled in preferences");
     }
 
     const what = p.afterCapture === "save" ? "Saved" : copyOnly ? "Copied" : "Copied & saved";
