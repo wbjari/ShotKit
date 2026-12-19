@@ -1,54 +1,54 @@
 # Shotkit
 
-Een eigen CleanShot-achtige screenshot-tool voor **Raycast op macOS én Windows**.
+A CleanShot-style screenshot tool for **Raycast on macOS and Windows**.
 
-Het project bestaat uit twee delen:
+The project has two parts:
 
-| Deel | Map | Wat het doet |
+| Part | Folder | What it does |
 | --- | --- | --- |
-| Raycast-extensie | `extension/` | Screenshots (gebied, venster, scherm), OCR, schermopname/GIF, geschiedenis, beautify, upload, bureaubladiconen verbergen |
-| Companion-app (Tauri) | `companion/` | Annotatie-editor, zwevende preview na een screenshot, screenshots vastpinnen op je scherm |
+| Raycast extension | `extension/` | Screenshots (area, window, screen), OCR, screen recording/GIF, history, beautify, upload, hiding desktop icons |
+| Companion app (Tauri) | `companion/` | Annotation editor, floating preview after a screenshot, pinning screenshots on top of your screen |
 
-De extensie werkt ook zonder de companion-app; annoteren, preview en pinnen hebben de app wel nodig.
+The extension also works without the companion app; annotating, the preview and pinning do need the app.
 
-## Raycast-commando's
+## Raycast commands
 
-| Commando | macOS | Windows |
+| Command | macOS | Windows |
 | --- | --- | --- |
-| Capture Area | `screencapture -i` | Windows-knipoverlay (`ms-screenclip:`) |
-| Capture Window | `screencapture -i -W` (klik op venster) | Voorgrondvenster na het sluiten van Raycast |
-| Capture Fullscreen | Hoofdscherm | Scherm waar de muis op staat |
-| Capture Text (OCR) | Vision-framework | `Windows.Media.Ocr` |
-| Capture History | Grid met kopiëren, openen, annoteren, pinnen, beautify, OCR, uploaden, verwijderen | idem |
-| Record Screen (Video/GIF) | `screencapture -v` (nogmaals uitvoeren = stoppen) | ffmpeg `gdigrab` (nogmaals uitvoeren = stoppen) |
-| Annotate / Pin / Beautify / Upload Last | laatste capture | idem |
-| Toggle Desktop Icons | Finder `CreateDesktop` | Explorer "Bureaubladpictogrammen weergeven" |
+| Capture Area | `screencapture -i` | Windows snipping overlay (`ms-screenclip:`) |
+| Capture Window | `screencapture -i -W` (click a window) | Foreground window after Raycast closes |
+| Capture Fullscreen | Main display | Display under the mouse cursor |
+| Capture Text (OCR) | Vision framework | `Windows.Media.Ocr` |
+| Capture History | Grid with copy, open, annotate, pin, beautify, OCR, upload, delete | same |
+| Record Screen (Video/GIF) | `screencapture -v` (run again to stop) | ffmpeg `gdigrab` (run again to stop) |
+| Annotate / Pin / Beautify / Upload Last | last capture | same |
+| Toggle Desktop Icons | Finder `CreateDesktop` | Explorer "Show desktop icons" |
 
-Tip: geef in Raycast de capture-commando's een sneltoets (bijv. `Ctrl+Shift+4` / `⌘⇧4`) en een alias.
+Tip: give the capture commands a hotkey in Raycast (e.g. `Ctrl+Shift+4` / `⌘⇧4`) and an alias.
 
-## Installatie
+## Installation
 
-Je hebt in beide gevallen Raycast 2.x nodig. De companion-app moet op het platform zelf gebouwd worden: een Mac-build kan niet op Windows gemaakt worden en andersom.
+Both platforms need Raycast 2.x. The companion app has to be built on the platform it runs on: a Mac build cannot be made on Windows and vice versa.
 
 ### Windows
 
-**1. Benodigdheden** (PowerShell):
+**1. Prerequisites** (PowerShell):
 
 ```powershell
 winget install Git.Git OpenJS.NodeJS.LTS Gyan.FFmpeg Rustlang.Rustup
 winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 ```
 
-Open daarna een nieuw PowerShell-venster, zodat `git`, `node` en `cargo` gevonden worden.
+Then open a new PowerShell window so `git`, `node` and `cargo` are on the path.
 
-**2. Repo ophalen:**
+**2. Clone the repo:**
 
 ```powershell
 git clone https://github.com/wbjari/ShotKit.git
 cd ShotKit
 ```
 
-**3. Companion-app bouwen en installeren:**
+**3. Build and install the companion app:**
 
 ```powershell
 cd companion
@@ -57,9 +57,9 @@ npm run build
 Start-Process ".\src-tauri\target\release\bundle\nsis\Shotkit Companion_0.1.0_x64-setup.exe"
 ```
 
-De installer vraagt om beheerdersrechten en installeert in `C:\Program Files\Shotkit Companion\`, waar de extensie hem automatisch vindt. Niet in `%LOCALAPPDATA%`: Raycast voor Windows is een packaged app en ziet mappen die andere apps daar aanmaken niet betrouwbaar. Om dezelfde reden zoekt de extensie ffmpeg zelf op in de winget-pakketmap.
+The installer asks for administrator rights and installs to `C:\Program Files\Shotkit Companion\`, where the extension finds it automatically. Not to `%LOCALAPPDATA%`: Raycast for Windows is a packaged app and does not reliably see folders other apps create there. For the same reason the extension looks up ffmpeg in the winget package folder itself.
 
-**4. Raycast-extensie installeren:**
+**4. Install the Raycast extension:**
 
 ```powershell
 cd ..\extension
@@ -67,33 +67,33 @@ npm install
 npm run dev
 ```
 
-`npm run dev` laadt de extensie in Raycast. Stop het daarna met `Ctrl+C`; de extensie blijft in Raycast staan.
+`npm run dev` loads the extension into Raycast. Stop it afterwards with `Ctrl+C`; the extension stays in Raycast.
 
-**5. Sneltoetsen:** wijs in Raycast sneltoetsen toe aan de capture-commando's, bijvoorbeeld `Ctrl+Shift+4` voor Capture Area.
+**5. Hotkeys:** assign hotkeys to the capture commands in Raycast, for example `Ctrl+Shift+4` for Capture Area.
 
 ### macOS
 
-> De macOS-paden zijn geschreven maar nog niet op een Mac getest.
+> The macOS code paths are written but not yet tested on a Mac.
 
-**1. Benodigdheden** (Terminal):
+**1. Prerequisites** (Terminal):
 
 ```bash
 xcode-select --install
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"   # alleen als Homebrew er nog niet is
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"   # only if Homebrew is not installed yet
 brew install node ffmpeg
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-Open daarna een nieuw Terminal-venster, zodat `cargo` gevonden wordt.
+Then open a new Terminal window so `cargo` is on the path.
 
-**2. Repo ophalen:**
+**2. Clone the repo:**
 
 ```bash
 git clone https://github.com/wbjari/ShotKit.git
 cd ShotKit
 ```
 
-**3. Companion-app bouwen en installeren:**
+**3. Build and install the companion app:**
 
 ```bash
 cd companion
@@ -103,9 +103,9 @@ cp -R "src-tauri/target/release/bundle/macos/Shotkit Companion.app" /Application
 xattr -dr com.apple.quarantine "/Applications/Shotkit Companion.app"
 ```
 
-De app is niet ondertekend; de `xattr`-regel voorkomt dat Gatekeeper hem blokkeert.
+The app is not signed; the `xattr` line keeps Gatekeeper from blocking it.
 
-**4. Raycast-extensie installeren:**
+**4. Install the Raycast extension:**
 
 ```bash
 cd ../extension
@@ -113,35 +113,35 @@ npm install
 npm run dev
 ```
 
-Stop `npm run dev` daarna met `Ctrl+C`; de extensie blijft in Raycast staan.
+Stop `npm run dev` afterwards with `Ctrl+C`; the extension stays in Raycast.
 
-**5. Rechten en sneltoetsen:**
+**5. Permissions and hotkeys:**
 
-- Geef Raycast toegang tot **Schermopname** (Systeeminstellingen → Privacy en beveiliging → Schermopname) en herstart Raycast. Zonder die toegang bevatten screenshots alleen je bureaublad.
-- Wijs in Raycast sneltoetsen toe aan de capture-commando's, bijvoorbeeld `⌘⇧4` voor Capture Area. Gebruikt macOS of CleanShot X die toetsen al, zet ze daar eerst uit (macOS: Systeeminstellingen → Toetsenbord → Sneltoetsen → Schermafbeeldingen).
+- Give Raycast **Screen Recording** access (System Settings → Privacy & Security → Screen Recording) and restart Raycast. Without it, screenshots only contain your desktop wallpaper.
+- Assign hotkeys to the capture commands in Raycast, for example `⌘⇧4` for Capture Area. If macOS or CleanShot X already uses those keys, turn them off there first (macOS: System Settings → Keyboard → Keyboard Shortcuts → Screenshots).
 
-### Na de installatie
+### After installing
 
-- Screenshots en opnames komen standaard in `~/Pictures/Shotkit` (Windows: `C:\Users\<naam>\Pictures\Shotkit`). Wijzig dit met de voorkeur **Save Directory**.
-- Staat de companion-app ergens anders, vul dan in de extensie-voorkeuren **Companion App** in.
-- Bijwerken: `git pull`, daarna stap 3 en 4 opnieuw.
+- Screenshots and recordings are saved to `~/Pictures/Shotkit` by default (Windows: `C:\Users\<name>\Pictures\Shotkit`). Change this with the **Save Directory** preference.
+- If the companion app lives somewhere else, set **Companion App** in the extension preferences.
+- Updating: `git pull`, then repeat steps 3 and 4.
 
-## Annotatie-editor
+## Annotation editor
 
-Sneltoetsen: `V` selecteren/verplaatsen · `A` pijl · `R` rechthoek · `O` ellips · `L` lijn · `P` pen · `H` markeerstift · `T` tekst · `N` nummer · `B` pixelate · `C` bijsnijden · `1/2/3` dikte · `Shift` rechte hoeken/vierkant · `Ctrl/⌘+Z` ongedaan maken · `Ctrl/⌘+C` kopiëren · `Ctrl/⌘+S` opslaan en sluiten · `Ctrl/⌘+Shift+S` opslaan als kopie · `Delete` geselecteerde vorm verwijderen · dubbelklik op tekst om te bewerken.
+Shortcuts: `V` select/move · `A` arrow · `R` rectangle · `O` ellipse · `L` line · `P` pen · `H` highlighter · `T` text · `N` counter · `B` pixelate · `C` crop · `1/2/3` stroke size · `Shift` straight angles/square · `Ctrl/⌘+Z` undo · `Ctrl/⌘+C` copy · `Ctrl/⌘+S` save and close · `Ctrl/⌘+Shift+S` save as copy · `Delete` remove selected shape · double-click text to edit it.
 
-Vastgepinde screenshot: slepen om te verplaatsen, scrollen voor transparantie, `Ctrl/⌘ + scrollen` om te zoomen, dubbelklik of `Esc` om te sluiten.
+Pinned screenshot: drag to move, scroll to change opacity, `Ctrl/⌘ + scroll` to zoom, double-click or `Esc` to close.
 
-## Uploaden
+## Uploading
 
-Kies in de voorkeuren een provider:
+Pick a provider in the preferences:
 
-- **S3-compatibel** (AWS S3, Cloudflare R2, MinIO, …): endpoint, regio, bucket, keys en de publieke basis-URL.
-- **Eigen HTTP-endpoint**: multipart POST; geef desgewenst het JSON-pad naar de link op (bijv. `data.link`).
+- **S3-compatible** (AWS S3, Cloudflare R2, MinIO, …): endpoint, region, bucket, keys and the public base URL.
+- **Custom HTTP endpoint**: multipart POST; optionally give the JSON path to the link (e.g. `data.link`).
 
-## Bekende beperkingen
+## Known limitations
 
-- Windows *Capture Area* gebruikt de knipoverlay van Windows; die kopieert het resultaat ook zelf naar het klembord.
-- Windows-opname neemt het hele virtuele bureaublad op (alle schermen) — nog geen gebied-selectie.
-- Scrolling capture en "drag & drop" vanuit de preview zitten er (nog) niet in.
-- De macOS-paden zijn geschreven maar nog niet op een Mac getest.
+- Windows *Capture Area* uses the Windows snipping overlay, which also copies the result to the clipboard by itself.
+- Windows recording captures the whole virtual desktop (all displays); there is no area selection yet.
+- Scrolling capture and drag & drop from the preview are not implemented yet.
+- The macOS code paths are written but not yet tested on a Mac.
