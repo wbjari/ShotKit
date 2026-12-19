@@ -1,0 +1,6 @@
+node_modules/
+dist/
+raycast-env.d.ts
+.DS_Store
+companion/src-tauri/target/
+companion/src-tauri/gen/

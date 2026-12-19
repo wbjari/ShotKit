@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Annotate</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="annotate">
+    <header class="toolbar">
+      <div class="group" id="tools"></div>
+      <div class="group" id="colors"></div>
+      <div class="group" id="sizes"></div>
+      <div class="group" id="history"></div>
+      <div class="spacer"></div>
+      <div class="group" id="output"></div>
+    </header>
+    <main id="stage">
+      <canvas id="canvas"></canvas>
+      <textarea id="text-input" spellcheck="false" hidden></textarea>
+    </main>
+    <div id="toast"></div>
+    <script src="icons.js"></script>
+    <script src="annotate.js"></script>
+  </body>
+</html>

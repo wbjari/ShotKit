@@ -1,0 +1,21 @@
+[package]
+name = "shotkit-companion"
+version = "0.1.0"
+description = "Annotation editor, floating preview and pinned screenshots for the Shotkit Raycast extension"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+arboard = "3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

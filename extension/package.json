@@ -1,0 +1,317 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "shotkit",
+  "title": "Shotkit",
+  "description": "Screenshots, OCR, screen recordings, beautify and uploads on macOS and Windows.",
+  "icon": "icon.png",
+  "author": "jari",
+  "license": "MIT",
+  "platforms": [
+    "macOS",
+    "Windows"
+  ],
+  "categories": [
+    "Productivity",
+    "Media"
+  ],
+  "commands": [
+    {
+      "name": "capture-area",
+      "title": "Capture Area",
+      "description": "Select an area of the screen and capture it.",
+      "mode": "no-view"
+    },
+    {
+      "name": "capture-window",
+      "title": "Capture Window",
+      "description": "Capture the frontmost window.",
+      "mode": "no-view"
+    },
+    {
+      "name": "capture-fullscreen",
+      "title": "Capture Fullscreen",
+      "description": "Capture the whole screen.",
+      "mode": "no-view"
+    },
+    {
+      "name": "capture-text",
+      "title": "Capture Text (OCR)",
+      "description": "Select an area and copy the text in it.",
+      "mode": "no-view"
+    },
+    {
+      "name": "capture-history",
+      "title": "Capture History",
+      "description": "Browse, copy, annotate, upload and delete your captures.",
+      "mode": "view"
+    },
+    {
+      "name": "record-video",
+      "title": "Record Screen (Video)",
+      "description": "Start or stop a screen recording saved as MP4/MOV.",
+      "mode": "no-view"
+    },
+    {
+      "name": "record-gif",
+      "title": "Record Screen (GIF)",
+      "description": "Start or stop a screen recording saved as GIF.",
+      "mode": "no-view"
+    },
+    {
+      "name": "annotate-last",
+      "title": "Annotate Last Screenshot",
+      "description": "Open the latest screenshot in the Shotkit Companion editor.",
+      "mode": "no-view"
+    },
+    {
+      "name": "pin-last",
+      "title": "Pin Last Screenshot",
+      "description": "Pin the latest screenshot as a floating window.",
+      "mode": "no-view"
+    },
+    {
+      "name": "beautify-last",
+      "title": "Beautify Last Screenshot",
+      "description": "Add a background, padding, rounded corners and shadow to the latest screenshot.",
+      "mode": "no-view"
+    },
+    {
+      "name": "upload-last",
+      "title": "Upload Last Capture",
+      "description": "Upload the latest capture and copy the link.",
+      "mode": "no-view"
+    },
+    {
+      "name": "toggle-desktop-icons",
+      "title": "Toggle Desktop Icons",
+      "description": "Hide or show desktop icons for clean captures.",
+      "mode": "no-view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "saveDirectory",
+      "title": "Save Folder",
+      "description": "Where captures are stored. Defaults to Pictures/Shotkit.",
+      "type": "directory",
+      "required": false
+    },
+    {
+      "name": "afterCapture",
+      "title": "After Capture",
+      "description": "What to do with a new screenshot.",
+      "type": "dropdown",
+      "required": false,
+      "default": "copy-save",
+      "data": [
+        { "title": "Copy and save", "value": "copy-save" },
+        { "title": "Save only", "value": "save" },
+        { "title": "Copy only", "value": "copy" }
+      ]
+    },
+    {
+      "name": "showPreview",
+      "label": "Show floating preview after capture (needs Shotkit Companion)",
+      "title": "Preview",
+      "description": "Show a floating preview with quick actions after each screenshot.",
+      "type": "checkbox",
+      "required": false,
+      "default": true
+    },
+    {
+      "name": "companionPath",
+      "title": "Companion App",
+      "description": "Path to the Shotkit Companion executable (.exe or .app). Leave empty to auto-detect.",
+      "type": "file",
+      "required": false
+    },
+    {
+      "name": "windowDelay",
+      "title": "Window Capture Delay (ms)",
+      "description": "Windows only: wait this long for the previous window to get focus back.",
+      "type": "textfield",
+      "required": false,
+      "default": "350"
+    },
+    {
+      "name": "ffmpegPath",
+      "title": "ffmpeg Path",
+      "description": "Path to ffmpeg. Leave empty to auto-detect (winget, Homebrew, PATH).",
+      "type": "file",
+      "required": false
+    },
+    {
+      "name": "recordFps",
+      "title": "Recording FPS",
+      "description": "Frames per second for video recordings (Windows).",
+      "type": "textfield",
+      "required": false,
+      "default": "30"
+    },
+    {
+      "name": "gifFps",
+      "title": "GIF FPS",
+      "description": "Frames per second for GIFs.",
+      "type": "textfield",
+      "required": false,
+      "default": "15"
+    },
+    {
+      "name": "gifWidth",
+      "title": "GIF Max Width",
+      "description": "Maximum GIF width in pixels.",
+      "type": "textfield",
+      "required": false,
+      "default": "1200"
+    },
+    {
+      "name": "beautifyBackground",
+      "title": "Beautify Background",
+      "description": "Background for beautified screenshots.",
+      "type": "dropdown",
+      "required": false,
+      "default": "ocean",
+      "data": [
+        { "title": "Ocean", "value": "ocean" },
+        { "title": "Sunset", "value": "sunset" },
+        { "title": "Grape", "value": "grape" },
+        { "title": "Mint", "value": "mint" },
+        { "title": "Peach", "value": "peach" },
+        { "title": "Slate", "value": "slate" },
+        { "title": "White", "value": "white" },
+        { "title": "Transparent", "value": "transparent" }
+      ]
+    },
+    {
+      "name": "beautifyPadding",
+      "title": "Beautify Padding",
+      "description": "Padding in pixels, or 'auto'.",
+      "type": "textfield",
+      "required": false,
+      "default": "auto"
+    },
+    {
+      "name": "beautifyRadius",
+      "title": "Beautify Corner Radius",
+      "description": "Corner radius in pixels.",
+      "type": "textfield",
+      "required": false,
+      "default": "16"
+    },
+    {
+      "name": "beautifyShadow",
+      "label": "Add a drop shadow",
+      "title": "Beautify Shadow",
+      "description": "Add a soft drop shadow.",
+      "type": "checkbox",
+      "required": false,
+      "default": true
+    },
+    {
+      "name": "uploadProvider",
+      "title": "Upload Provider",
+      "description": "Where uploads go.",
+      "type": "dropdown",
+      "required": false,
+      "default": "none",
+      "data": [
+        { "title": "Not configured", "value": "none" },
+        { "title": "S3-compatible (AWS S3, Cloudflare R2, MinIO, ...)", "value": "s3" },
+        { "title": "Custom HTTP endpoint", "value": "custom" }
+      ]
+    },
+    {
+      "name": "s3Endpoint",
+      "title": "S3 Endpoint",
+      "description": "e.g. https://<account>.r2.cloudflarestorage.com or https://s3.eu-west-1.amazonaws.com",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "s3Region",
+      "title": "S3 Region",
+      "description": "e.g. eu-west-1, or 'auto' for R2.",
+      "type": "textfield",
+      "required": false,
+      "default": "auto"
+    },
+    {
+      "name": "s3Bucket",
+      "title": "S3 Bucket",
+      "description": "Bucket name.",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "s3AccessKeyId",
+      "title": "S3 Access Key ID",
+      "description": "Access key ID.",
+      "type": "password",
+      "required": false
+    },
+    {
+      "name": "s3SecretAccessKey",
+      "title": "S3 Secret Access Key",
+      "description": "Secret access key.",
+      "type": "password",
+      "required": false
+    },
+    {
+      "name": "s3PublicBaseUrl",
+      "title": "S3 Public Base URL",
+      "description": "Public URL that serves the bucket, e.g. https://shots.example.com",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "customUploadUrl",
+      "title": "Custom Upload URL",
+      "description": "Endpoint that accepts a multipart POST.",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "customUploadField",
+      "title": "Custom Upload Field",
+      "description": "Form field name for the file.",
+      "type": "textfield",
+      "required": false,
+      "default": "file"
+    },
+    {
+      "name": "customUploadHeaders",
+      "title": "Custom Upload Headers",
+      "description": "JSON object with extra headers, e.g. {\"Authorization\": \"Bearer ...\"}",
+      "type": "password",
+      "required": false
+    },
+    {
+      "name": "customUploadUrlPath",
+      "title": "Custom Response URL Path",
+      "description": "Dot path to the link in the JSON response, e.g. data.link. Empty: use the plain response body.",
+      "type": "textfield",
+      "required": false
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.3.3",
+    "@raycast/utils": "^2.2.0",
+    "aws4fetch": "^1.0.20",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.2.0",
+    "@types/node": "^22.0.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.6.0"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint"
+  }
+}
