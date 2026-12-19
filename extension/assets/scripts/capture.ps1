@@ -54,26 +54,56 @@ switch ($env:SK_MODE) {
     # Use the built-in Windows snipping overlay, then pick the result up from the clipboard.
     $timeout = 60
     if ($env:SK_TIMEOUT) { $timeout = [int]$env:SK_TIMEOUT }
-    $before = [SkNative]::GetClipboardSequenceNumber()
-    Start-Process 'ms-screenclip:'
-    $deadline = (Get-Date).AddSeconds($timeout)
-    while ((Get-Date) -lt $deadline) {
-      Start-Sleep -Milliseconds 150
-      if ([SkNative]::GetClipboardSequenceNumber() -ne $before) {
-        $img = $null
-        for ($i = 0; $i -lt 20 -and -not $img; $i++) {
-          try { if ([System.Windows.Forms.Clipboard]::ContainsImage()) { $img = [System.Windows.Forms.Clipboard]::GetImage() } } catch { }
-          if (-not $img) { Start-Sleep -Milliseconds 100 }
+
+    # Only one pending area capture at a time: a new one ends the previous one, so a
+    # single snip can never be saved by two captures.
+    if ($env:SK_LOCK) {
+      if (Test-Path -LiteralPath $env:SK_LOCK) {
+        $old = 0
+        if ([int]::TryParse((Get-Content -LiteralPath $env:SK_LOCK -Raw).Trim(), [ref]$old) -and $old -ne $PID) {
+          Get-Process -Id $old -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProcessName -eq 'powershell' } |
+            Stop-Process -Force -ErrorAction SilentlyContinue
         }
-        if ($img) {
-          $img.Save($env:SK_OUT, [System.Drawing.Imaging.ImageFormat]::Png)
-          'OK'
-          exit 0
+      }
+      Set-Content -LiteralPath $env:SK_LOCK -Value $PID
+    }
+
+    function Read-ClipboardImage {
+      try {
+        if ([System.Windows.Forms.Clipboard]::ContainsImage()) { return [System.Windows.Forms.Clipboard]::GetImage() }
+        # Some snipping tool versions only offer a PNG stream.
+        $png = [System.Windows.Forms.Clipboard]::GetData('PNG')
+        if ($png -is [System.IO.Stream]) { return [System.Drawing.Image]::FromStream($png) }
+      } catch { }
+      return $null
+    }
+
+    try {
+      $before = [SkNative]::GetClipboardSequenceNumber()
+      Start-Process 'ms-screenclip:'
+      $deadline = (Get-Date).AddSeconds($timeout)
+      $changed = $false
+      while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Milliseconds 150
+        # Once the clipboard has changed, keep trying to read the image until the deadline:
+        # the snipping tool can take several seconds to render it (e.g. on a cold start).
+        if (-not $changed) { $changed = [SkNative]::GetClipboardSequenceNumber() -ne $before }
+        if ($changed) {
+          $img = Read-ClipboardImage
+          if ($img) {
+            $img.Save($env:SK_OUT, [System.Drawing.Imaging.ImageFormat]::Png)
+            'OK'
+            exit 0
+          }
         }
-        $before = [SkNative]::GetClipboardSequenceNumber()
+      }
+      'CANCELLED'
+    } finally {
+      if ($env:SK_LOCK -and (Test-Path -LiteralPath $env:SK_LOCK)) {
+        if ((Get-Content -LiteralPath $env:SK_LOCK -Raw).Trim() -eq "$PID") { Remove-Item -LiteralPath $env:SK_LOCK -Force }
       }
     }
-    'CANCELLED'
   }
   default { throw "Unknown SK_MODE '$($env:SK_MODE)'" }
 }

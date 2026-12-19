@@ -1,5 +1,7 @@
 import fs from "fs";
+import path from "path";
 import { isMac, isWindows, run, runPowerShell } from "./exec";
+import { tempDir } from "./storage";
 
 export type CaptureMode = "area" | "window" | "fullscreen";
 
@@ -21,7 +23,19 @@ export async function captureScreenshot(mode: CaptureMode, out: string): Promise
   }
 
   if (isWindows) {
-    const result = await runPowerShell("capture.ps1", { SK_MODE: mode, SK_OUT: out, SK_TIMEOUT: "60" }, 90_000);
+    const lock = path.join(tempDir(), "area-capture.pid");
+    let result: string;
+    try {
+      result = await runPowerShell(
+        "capture.ps1",
+        { SK_MODE: mode, SK_OUT: out, SK_TIMEOUT: "60", SK_LOCK: lock },
+        90_000,
+      );
+    } catch (error) {
+      // A newer area capture ended this one: treat it as cancelled, not as an error.
+      if (mode === "area" && !fs.existsSync(out) && fs.existsSync(lock)) return false;
+      throw error;
+    }
     if (result.includes("CANCELLED")) return false;
     return fs.existsSync(out);
   }
